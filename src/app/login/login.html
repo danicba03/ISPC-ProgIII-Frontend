@@ -1,0 +1,143 @@
+<div class="login-wrapper">
+  <div class="login-card">
+
+    <!-- Encabezado -->
+    <div class="login-header">
+      <div class="logo">🔐</div>
+      <h2>Bienvenido</h2>
+      <p>Ingresá tus credenciales para continuar</p>
+    </div>
+
+    <!-- Alerta de error general -->
+    <div class="alert alert-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Alerta de éxito -->
+    <div class="alert alert-success" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <!-- Formulario de Login -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" *ngIf="!showForgotPassword">
+
+      <div class="form-group">
+        <label for="username">Usuario</label>
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="username"
+            formControlName="username"
+            placeholder="Tu nombre de usuario"
+            [class.invalid]="isFieldInvalid('username')"
+            [class.valid]="isFieldValid('username')"
+          >
+        </div>
+        <span class="error-message" *ngIf="isFieldInvalid('username')">
+          El usuario es obligatorio
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <div class="input-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            placeholder="Tu contraseña"
+            [class.invalid]="isFieldInvalid('password')"
+            [class.valid]="isFieldValid('password')"
+          >
+          <button type="button" class="toggle-password" (click)="togglePassword()">
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <span class="error-message" *ngIf="isFieldInvalid('password')">
+          La contraseña es obligatoria
+        </span>
+      </div>
+
+      <div class="form-options">
+        <label class="remember-me">
+          <input type="checkbox" [(ngModel)]="rememberMe" [ngModelOptions]="{standalone: true}">
+          Recordarme
+        </label>
+        <button type="button" class="forgot-link" (click)="showForgotPassword = true">
+          ¿Olvidaste tu contraseña?
+        </button>
+      </div>
+
+      <button type="submit" class="btn-login" [disabled]="!loginForm.valid || isLoading">
+        <span class="spinner" *ngIf="isLoading"></span>
+        <span>{{ isLoading ? 'Ingresando...' : 'Ingresar' }}</span>
+      </button>
+
+    </form>
+
+    <!-- Formulario de Recuperación de Contraseña -->
+    <div *ngIf="showForgotPassword">
+
+      <!-- Paso 1: Ingresar email -->
+      <form [formGroup]="forgotForm" (ngSubmit)="onForgotPassword()" *ngIf="otpStep === 1">
+        <div class="form-group">
+          <label for="email">Email de tu cuenta</label>
+          <div class="input-wrapper">
+            <input
+              type="email"
+              id="email"
+              formControlName="email"
+              placeholder="tu@email.com"
+              [class.invalid]="forgotForm.get('email')?.invalid && forgotForm.get('email')?.touched"
+            >
+          </div>
+        </div>
+        <button type="submit" class="btn-login" [disabled]="!forgotForm.valid || isLoading">
+          <span class="spinner" *ngIf="isLoading"></span>
+          <span>{{ isLoading ? 'Enviando...' : 'Enviar código' }}</span>
+        </button>
+      </form>
+
+      <!-- Paso 2: Ingresar OTP y nueva contraseña -->
+      <form [formGroup]="resetForm" (ngSubmit)="onResetPassword()" *ngIf="otpStep === 2">
+        <div class="form-group">
+          <label for="otp">Código OTP</label>
+          <div class="input-wrapper">
+            <input
+              type="text"
+              id="otp"
+              formControlName="code"
+              placeholder="Código de 6 dígitos"
+              maxlength="6"
+            >
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="newPassword">Nueva contraseña</label>
+          <div class="input-wrapper">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="newPassword"
+              formControlName="new_password"
+              placeholder="Mínimo 8 caracteres"
+              [class.invalid]="resetForm.get('new_password')?.invalid && resetForm.get('new_password')?.touched"
+            >
+            <button type="button" class="toggle-password" (click)="togglePassword()">
+              {{ showPassword ? '🙈' : '👁️' }}
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn-login" [disabled]="!resetForm.valid || isLoading">
+          <span class="spinner" *ngIf="isLoading"></span>
+          <span>{{ isLoading ? 'Guardando...' : 'Cambiar contraseña' }}</span>
+        </button>
+      </form>
+
+      <button type="button" class="forgot-link" style="margin-top: 16px; display: block;" (click)="backToLogin()">
+        ← Volver al login
+      </button>
+
+    </div>
+
+  </div>
+</div>
